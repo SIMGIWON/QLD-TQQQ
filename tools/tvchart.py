@@ -79,7 +79,7 @@ zones = [(L130[e], TOP[e], RED, '130% 이상 : 초과열구간\n→ 100%매도 (
          (L110[e], L120[e], BLU, '110~120% : 평균(상단)\n→ 관망 (매수X)', 'white'),
          (ma[e], L110[e], GRN, '100~110% : 평균(하단)\n→ 관망 (매수X)', 'black'),
          (L90[e], ma[e], WHT, '90~100% : 위기구간\n→ QLD 분할매수 30%', 'black'),
-         (BOT[e], L90[e], YEL, '90%↓ 이하 : 패닉구간\n→ QLD/TQQQ 분할매수 60%', 'black')]
+         (YB[e], L90[e], YEL, '90%↓ 이하 : 패닉구간\n→ QLD/TQQQ 분할매수 70%', 'black')]
 for lo_, hi_, col, txt, tc in zones:
     ax.plot([vx, vx], [lo_, hi_], color=col, lw=7, solid_capstyle='butt')
     ym = (lo_ + hi_) / 2
@@ -124,7 +124,7 @@ def head(txt):
     px.text(.5, y, txt, color='#ffd600', fontsize=12.5, weight='bold', ha='center', va='center'); y -= LH * 1.15
 head('[구간 및 전략]')
 tbl = [('130%↑', '100% 올매도', RED, 5), ('120~130%', '90%이상 매도 (TQQQ 우선)', ORG, 4), ('110~120%', '관망 (매수X)', BLU, 3),
-       ('100~110%', '관망 (매수X)', GRN, 2), ('90~100%', 'QLD 분할매수 30%', '#bdbdbd', 1), ('90%↓', 'QLD/TQQQ 분할매수 60%', YEL, 0)]
+       ('100~110%', '관망 (매수X)', GRN, 2), ('90~100%', 'QLD 분할매수 30%', '#bdbdbd', 1), ('90%↓', 'QLD/TQQQ 분할매수 70%', YEL, 0)]
 for z, txt, col, idx in tbl:
     on = idx == zi
     if on: px.add_patch(Rectangle((.02, y-.017), .96, .034, fc=col, alpha=.35, ec=col))
@@ -134,11 +134,11 @@ for z, txt, col, idx in tbl:
     y -= LH
 y -= LH * .35
 px.plot([.04, .96], [y + LH*.5, y + LH*.5], color=GRID, lw=1)
-px.text(.05, y, '※ 공포매수 : 이격도 100% 이하에서만 발동', color='#e1bee7', fontsize=10.5, weight='bold', va='center'); y -= LH * .9
-px.text(.05, y, 'NASDAQ 100 저점 신호등 조건 (동일 신호 10봉 중복 방지)', color=MUTED, fontsize=8.5, va='center'); y -= LH
-cond = [('⚡ 1단계 눌림목', 'RSI≤35 + 볼밴 하단 터치 + 아래 5개 중 4개↑', 'RSI≤35 · 200일선 하회 종목 55%↑ · VIX 20일평균×1.2↑\n하락봉 거래량 20일평균×1.3↑ · 볼밴 하단 터치'),
-        ('★ 2단계 대폭락', '위기점수 4점↑ (최대 7점)', 'RSI≤30 (1) · 200일선 하회 70%↑ (1) / 80%↑ (2)\nVIX 평균×1.3↑ (1) / VIX 40↑ (2) · 하락 거래량×1.5↑ (1)\n볼밴 하단 터치 (1)'),
-        ('★ 3단계 패닉', '2단계 + 극단 패닉 동반', '200일선 하회 80%↑ 또는 VIX 40↑')]
+px.text(.05, y, '※ 공포매수(분할) : 200일 이격도 100% 이하에서만 발동', color='#e1bee7', fontsize=10.5, weight='bold', va='center'); y -= LH * .9
+px.text(.05, y, 'NASDAQ100 저점 신호등 · 10봉 중복방지 (상위 단계 격상 시 즉시)', color=MUTED, fontsize=8.5, va='center'); y -= LH
+cond = [('⚡ 1단계 눌림목', '아래 조건 5개 중 4개↑ 경우 발동', 'RSI≤35* · 200일선 하회 종목 55%↑ · VIX 평균×1.2↑\n하락 거래량×1.3↑ · 볼밴 하단 터치*   (*필수)'),
+        ('★ 2단계 폭락', '위기점수 4점↑ (최대 7점)', 'RSI≤30 (1) · 200일선 하회 70%↑ (1) / 80%↑ (2)\nVIX 평균×1.3↑ (1) / VIX 40↑ (2) · 하락 거래량×1.5↑ (1)\n볼밴 하단 터치 (1)'),
+        ('★ 3단계 패닉셀', '2단계 + 극단 패닉 동반', '나스닥100 종목 중 200일선 하회 80%↑ or VIX 40↑')]
 for name, sub, det in cond:
     px.text(.05, y, name, color='white', fontsize=10, weight='bold', va='center')
     px.text(.38, y, sub, color='white', fontsize=8.8, va='center'); y -= LH * .78
@@ -168,7 +168,7 @@ print(out, f'dev={d:.2f} zone={zi} days={days}')
 
 # ── 텔레그램 캡션 (HTML)
 zn = ['🟡 90%↓ 패닉구간', '⚪ 90~100% 위기구간', '🟢 100~110% 평균(하단)', '🔵 110~120% 평균(상단)', '🟠 120~130% 과열구간', '🔴 130%↑ 초과열구간'][zi]
-stg = ['→ QLD/TQQQ 분할매수 60%', '→ QLD 분할매수 30%', '→ 관망 (매수X)', '→ 관망 (매수X)', '→ 90%이상 매도 (TQQQ 우선)', '→ 100% 올매도'][zi]
+stg = ['→ QLD/TQQQ 분할매수 70%', '→ QLD 분할매수 30%', '→ 관망 (매수X)', '→ 관망 (매수X)', '→ 90%이상 매도 (TQQQ 우선)', '→ 100% 올매도'][zi]
 arrow = '🔴▲' if chg > 0 else '🔵▼' if chg < 0 else '⚪-'
 cap = [f"📈 <b>QQQ 200일 이격도 분할매수 지표</b> ({dates[-1]:%m/%d} 마감)", "",
        f"종가 <b>${c[e]:.2f}</b> ({arrow} {chg:+.2f}%)",
