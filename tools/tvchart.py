@@ -174,7 +174,7 @@ plan = ['QLD/TQQQ 비중 70%까지 분할 매수 구간 (※하락장 주의).',
         '관망 구간 (매수X).', '관망 구간 (매수X).', '90% 이상 매도 구간 (TQQQ 우선).', '100% 매도 구간 (전체 올매도).'][zi]
 arrow = '🔴▲' if chg > 0 else '🔵▼' if chg < 0 else '⚪-'
 IND = chr(0x3164) * 4 + ' '
-cap = [f"■ <b>QQQ</b> ({dates[-1]:%m/%d} 마감 기준) : <b>${c[e]:.2f}</b> ({arrow} {chg:+.2f}%)", "",
+cap = [f"■ <b>QQQ</b> ({dates[-1]:%m/%d} 종가 기준) : <b>${c[e]:.2f}</b> ({arrow} {chg:+.2f}%)", "",
        f"* 구간 : <b>{d:.1f}%</b> ({zshort} {days}일째)",
        f"* 전략 : {plan}"]
 if zi <= 1:
