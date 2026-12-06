@@ -79,8 +79,8 @@ zones = [(L130[e], TOP[e], RED, '130% 이상 : 초과열구간\n→ 100%매도 (
          (L120[e], L130[e], ORG, '120~130% : 과열구간\n→ 90%이상 매도 (TQQQ 우선)', 'black'),
          (L110[e], L120[e], BLU, '110~120% : 평균(상단)\n→ 관망 (매수X)', 'white'),
          (ma[e], L110[e], GRN, '100~110% : 평균(하단)\n→ 관망 (매수X)', 'black'),
-         (L90[e], ma[e], WHT, '90~100% : 위기구간\n→ QLD 분할매수 30%', 'black'),
-         (YB[e], L90[e], YEL, '90%↓ 이하 : 패닉구간\n→ QLD/TQQQ 분할매수 70%', 'black')]
+         (L90[e], ma[e], WHT, '90~100% : 위기구간\n→ QLD 비중 30%까지 분할매수', 'black'),
+         (YB[e], L90[e], YEL, '90%↓ 이하 : 패닉구간\n→ QLD/TQQQ 비중 70%까지 분할매수', 'black')]
 for lo_, hi_, col, txt, tc in zones:
     ax.plot([vx, vx], [lo_, hi_], color=col, lw=7, solid_capstyle='butt')
     ym = (lo_ + hi_) / 2
@@ -125,7 +125,7 @@ def head(txt):
     px.text(.5, y, txt, color='#ffd600', fontsize=12.5, weight='bold', ha='center', va='center'); y -= LH * 1.15
 head('[구간 및 전략]')
 tbl = [('130%↑', '100% 올매도', RED, 5), ('120~130%', '90%이상 매도 (TQQQ 우선)', ORG, 4), ('110~120%', '관망 (매수X)', BLU, 3),
-       ('100~110%', '관망 (매수X)', GRN, 2), ('90~100%', 'QLD 분할매수 30%', '#bdbdbd', 1), ('90%↓', 'QLD/TQQQ 분할매수 70%', YEL, 0)]
+       ('100~110%', '관망 (매수X)', GRN, 2), ('90~100%', 'QLD 비중 30%까지 분할매수', '#bdbdbd', 1), ('90%↓', 'QLD/TQQQ 비중 70%까지 분할매수', YEL, 0)]
 for z, txt, col, idx in tbl:
     on = idx == zi
     if on: px.add_patch(Rectangle((.02, y-.017), .96, .034, fc=col, alpha=.35, ec=col))
@@ -170,7 +170,7 @@ print(out, f'dev={d:.2f} zone={zi} days={days}')
 
 # ── 텔레그램 캡션 (HTML)
 zn = ['🟡 90%↓ 패닉구간', '⚪ 90~100% 위기구간', '🟢 100~110% 평균(하단)', '🔵 110~120% 평균(상단)', '🟠 120~130% 과열구간', '🔴 130%↑ 초과열구간'][zi]
-stg = ['→ QLD/TQQQ 분할매수 70%', '→ QLD 분할매수 30%', '→ 관망 (매수X)', '→ 관망 (매수X)', '→ 90%이상 매도 (TQQQ 우선)', '→ 100% 올매도'][zi]
+stg = ['→ QLD/TQQQ 비중 70%까지 분할매수', '→ QLD 비중 30%까지 분할매수', '→ 관망 (매수X)', '→ 관망 (매수X)', '→ 90%이상 매도 (TQQQ 우선)', '→ 100% 올매도'][zi]
 arrow = '🔴▲' if chg > 0 else '🔵▼' if chg < 0 else '⚪-'
 cap = [f"📈 <b>QQQ 200일 이격도 분할매수 지표</b> ({dates[-1]:%m/%d} 마감)", "",
        f"종가 <b>${c[e]:.2f}</b> ({arrow} {chg:+.2f}%)",
