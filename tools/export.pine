@@ -1,0 +1,49 @@
+//@version=6
+indicator("export", overlay=true)
+r(x) => math.round(x, 2)
+wtf = timeframe.in_seconds() >= timeframe.in_seconds("W") ? timeframe.period : "W"
+[w120, w200] = request.security(syminfo.tickerid, wtf, [ta.sma(close, 120), ta.sma(close, 200)], gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_off)
+sRsi = ta.rsi(close, 14)
+sNdth = request.security("INDEX:NDTH", timeframe.period, close, lookahead = barmerge.lookahead_off)
+b200 = not na(sNdth) ? (100.0 - sNdth) : na
+bSup = not na(b200) and b200 >= 80.0
+bCr = not na(b200) and b200 >= 70.0
+bPu = not na(b200) and b200 >= 55.0
+sVix = request.security("CBOE:VIX", timeframe.period, close, lookahead = barmerge.lookahead_off)
+sVixH = request.security("CBOE:VIX", timeframe.period, high, lookahead = barmerge.lookahead_off)
+vMA = ta.sma(sVix, 20)
+vSup = sVixH >= 40.0
+vExt = (sVixH >= vMA * 1.30) or vSup
+vSpk = (sVixH >= vMA * 1.20) or vExt
+volMA = ta.sma(volume, 20)
+dn = close < close[1]
+volCr = (volume >= volMA * 1.50) and dn
+volSp = (volume >= volMA * 1.30) and dn
+bbL = low < (ta.sma(close, 20) - 2.0 * ta.stdev(close, 20))
+cs = (sRsi <= 30 ? 1 : 0) + (bSup ? 2 : bCr ? 1 : 0) + (vSup ? 2 : vExt ? 1 : 0) + (volCr ? 1 : 0) + (bbL ? 1 : 0)
+pc = (sRsi <= 35 ? 1 : 0) + (bPu ? 1 : 0) + (vSpk ? 1 : 0) + (volSp ? 1 : 0) + (bbL ? 1 : 0)
+rS = cs >= 4 and (bSup or vSup)
+rC = cs >= 4 and not rS
+rP = sRsi <= 35 and bbL and pc >= 4 and not rC and not rS
+var int lP = na
+var int lC = na
+var int lS = na
+okS = na(lS) or bar_index - lS >= 10
+okC = (na(lC) or bar_index - lC >= 10) and (na(lS) or bar_index - lS >= 10)
+okP = (na(lP) or bar_index - lP >= 10) and (na(lC) or bar_index - lC >= 10) and (na(lS) or bar_index - lS >= 10)
+iS = rS and okS
+iC = rC and okC
+iP = rP and okP
+lS := iS ? bar_index : lS
+lC := iC ? bar_index : lC
+lP := iP ? bar_index : lP
+stage = iS ? 3 : iC ? 2 : iP ? 1 : 0
+ma = ta.sma(close, 200)
+plot(r(open), "o")
+plot(r(high), "h")
+plot(r(low), "l")
+plot(r(close), "c")
+plot(r(ma), "ma")
+plot(r(w120), "w120")
+plot(r(w200), "w200")
+plot(close / ma * 100 < 100 ? stage : 0, "stage")
