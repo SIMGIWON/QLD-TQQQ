@@ -24,7 +24,7 @@ cs = (sRsi <= 30 ? 1 : 0) + (bSup ? 2 : bCr ? 1 : 0) + (vSup ? 2 : vExt ? 1 : 0)
 pc = (sRsi <= 35 ? 1 : 0) + (bPu ? 1 : 0) + (vSpk ? 1 : 0) + (volSp ? 1 : 0) + (bbL ? 1 : 0)
 rS = cs >= 4 and (bSup or vSup)
 rC = cs >= 4 and not rS
-rP = sRsi <= 35 and bbL and pc >= 4 and not rC and not rS
+rP = pc >= 4 and not rC and not rS
 var int lP = na
 var int lC = na
 var int lS = na

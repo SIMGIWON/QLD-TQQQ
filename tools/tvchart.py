@@ -63,7 +63,8 @@ for i in range(N):  # 캔들
 for i in range(N):  # 공포매수 마커
     k = st[s+i]
     if k:
-        ax.annotate(('⚡' if k == 1 else '★') + ' 공포매수(분할)', (i, l[s+i]), xytext=(0, -30), textcoords='offset points', ha='center', va='top',
+        near = any(st[s+i+m] for m in range(1, 6) if s+i+m < n)
+        ax.annotate(('⚡' if k == 1 else '★' if k == 2 else '★★') + ' 공포매수(분할)', (i, l[s+i]), xytext=(-55 if near else 0, -30), textcoords='offset points', ha='center', va='top',
                     fontsize=10, color='white', weight='bold', bbox=dict(boxstyle='round,pad=0.3', fc='#aa00ff', ec='none'),
                     arrowprops=dict(arrowstyle='-|>', color='#aa00ff', lw=1.2))
 for j, z in sell.items():  # Sell 말풍선
@@ -128,17 +129,18 @@ tbl = [('130%↑', '100% 올매도', RED, 5), ('120~130%', '90%이상 매도 (TQ
 for z, txt, col, idx in tbl:
     on = idx == zi
     if on: px.add_patch(Rectangle((.02, y-.017), .96, .034, fc=col, alpha=.35, ec=col))
-    px.add_patch(Rectangle((.05, y-.009), .03, .018, fc=col, ec='none'))
-    px.text(.11, y, z, color='white', fontsize=10, weight='bold' if on else 'normal', va='center')
-    px.text(.96, y, txt + ('  ◀' if on else ''), color='white', fontsize=9.5, ha='right', va='center', weight='bold' if on else 'normal')
+    px.add_patch(Rectangle((.10, y-.009), .03, .018, fc=col, ec='none'))
+    if on: px.text(.06, y, '✔', color='#00e676', fontsize=12, weight='bold', va='center', ha='center')
+    px.text(.155, y, z, color='white', fontsize=10, weight='bold' if on else 'normal', va='center')
+    px.text(.96, y, txt, color='white', fontsize=9.5, ha='right', va='center', weight='bold' if on else 'normal')
     y -= LH
 y -= LH * .35
 px.plot([.04, .96], [y + LH*.5, y + LH*.5], color=GRID, lw=1)
 px.text(.05, y, '※ 공포매수(분할) : 200일 이격도 100% 이하에서만 발동', color='#e1bee7', fontsize=10.5, weight='bold', va='center'); y -= LH * .9
 px.text(.05, y, 'NASDAQ100 저점 신호등 · 10봉 중복방지 (상위 단계 격상 시 즉시)', color=MUTED, fontsize=8.5, va='center'); y -= LH
-cond = [('⚡ 1단계 눌림목', '아래 조건 5개 중 4개↑ 경우 발동', 'RSI≤35* · 200일선 하회 종목 55%↑ · VIX 평균×1.2↑\n하락 거래량×1.3↑ · 볼밴 하단 터치*   (*필수)'),
+cond = [('⚡ 1단계 눌림목', '아래 조건 5개 중 4개↑ 경우 발동', 'RSI≤35 · 200일선 하회 종목 55%↑ · VIX 평균×1.2↑\n하락 거래량×1.3↑ · 볼밴 하단 터치'),
         ('★ 2단계 폭락', '위기점수 4점↑ (최대 7점)', 'RSI≤30 (1) · 200일선 하회 70%↑ (1) / 80%↑ (2)\nVIX 평균×1.3↑ (1) / VIX 40↑ (2) · 하락 거래량×1.5↑ (1)\n볼밴 하단 터치 (1)'),
-        ('★ 3단계 패닉셀', '2단계 + 극단 패닉 동반', '나스닥100 종목 중 200일선 하회 80%↑ or VIX 40↑')]
+        ('★★ 3단계 패닉셀', '2단계 + 극단 패닉 동반', '나스닥100 종목 중 200일선 하회 80%↑ or VIX 40↑')]
 for name, sub, det in cond:
     px.text(.05, y, name, color='white', fontsize=10, weight='bold', va='center')
     px.text(.38, y, sub, color='white', fontsize=8.8, va='center'); y -= LH * .78
